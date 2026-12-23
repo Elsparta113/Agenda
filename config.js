@@ -5,7 +5,7 @@
 window.AGENDA = {
   // 1. Dirección de la agenda: la URL de la aplicación web de Apps Script
   //    (Implementar > Gestionar implementaciones > copiar la URL que termina en /exec)
-  api: 'PEGA_AQUI_LA_URL_QUE_TERMINA_EN_EXEC',
+  api: 'https://script.google.com/macros/s/AKfycbwasomCYMldwxhImWzTgREja9LbpaoYhbWzTQ7nJJtf4Co4Gj1ogzx8LfMMOjngihI/exec',
 
   // 2. WhatsApp del salón (10 dígitos), por si la agenda no carga
   whatsapp: '3152859771',
