@@ -147,6 +147,8 @@ button{font-family:inherit;cursor:pointer}
   .aviso{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 
+.vence{font-size:12px;color:#9A6A00;margin-top:3px}
+.btn.bloquear{color:#B5485D;border-color:#E8B7C0;margin-top:16px}
 /* ---- Dinamismo ---- */
 @keyframes entrar{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes deslizar{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -258,6 +260,7 @@ const lunesDe = c => sumar(c, -((dow(c) + 6) % 7));
 const fechaLarga = c => { const p = partes(c); return DIAS[dow(c)] + ' ' + p[2] + ' de ' + MESES[p[1] - 1]; };
 const cap = t => { t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); };
 const clase = e => 'e-' + String(e).replace(/\s+/g, '-');
+const textoVence = x => 'Se cancela sola si no confirma ' + (x.venceClave === (S.datos ? S.datos.hoy : '') ? 'antes de las ' + x.venceTexto : 'antes del ' + DCORTO[dow(x.venceClave)].toLowerCase() + ' ' + partes(x.venceClave)[2] + ', ' + x.venceTexto);
 const colombia = () => new Date(Date.now() - 5 * 3600000); // hora de Colombia (UTC-5, sin horario de verano)
 function hoyLocal() { const d = colombia(); return clave(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
 function minutoAhora() { const d = colombia(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
@@ -369,7 +372,7 @@ const anim = i => S.animar ? ` anim" style="animation-delay:${Math.min(i, 10) * 
 function tarjeta(x, i) {
   return `<button class="cita${x.id === S.sel ? ' sel' : ''}${S.guardando[x.id] ? ' guardando' : ''}${anim(i)}" onclick="elegirCita('${esc(x.id)}')">
     <div class="hora">${esc(x.horaTexto || '—')}<small>${esc(x.finTexto ? 'a ' + x.finTexto : '')}</small></div>
-    <div><div class="nombre">${esc(x.nombre)}</div><div class="serv">${esc(x.servicio)}</div></div>
+    <div><div class="nombre">${esc(x.nombre)}</div><div class="serv">${esc(x.servicio)}</div>${x.venceTexto ? `<div class="vence">⏳ ${esc(textoVence(x))}</div>` : ''}</div>
     <div style="text-align:right"><span class="chip ${clase(x.estado)}">${esc(x.estado)}</span><br>
     <span class="chip ${x.pago === 'Pagado' ? 'pagado' : 'porpagar'}" style="margin-top:6px">${x.pago === 'Pagado' ? 'Pagado' : 'Por pagar'}</span></div></button>`;
 }
@@ -455,6 +458,7 @@ function htmlDetalle(x) {
       <div><span>Hora</span><b>${esc(x.horaTexto ? x.horaTexto + ' – ' + x.finTexto : '—')}</b></div>
       <div><span>Celular</span><b>${esc(x.celular || '—')}</b></div>
     </div>
+    ${x.venceTexto ? `<div class="vence" style="margin:-4px 0 10px">⏳ ${esc(textoVence(x))} · envíale el WhatsApp para que la confirme</div>` : ''}
     ${x.whatsapp ? `<a class="btn ancho" href="${esc(x.whatsapp)}" target="_blank" rel="noopener">Enviar WhatsApp</a>` : ''}
     <div class="seccion">Estado de la cita</div>
     <div class="acciones">
@@ -468,6 +472,7 @@ function htmlDetalle(x) {
       ? `<button class="btn sec ancho" onclick="pagar('${esc(x.id)}','',false)"${ocupado ? ' disabled' : ''}>Quitar pago</button>`
       : '<div class="obs">Toca el método con el que pagó para marcar la cita como pagada.</div>'}
     ${x.obs ? `<div class="obs"><b>Observaciones:</b> ${esc(x.obs)}</div>` : ''}
+    ${x.celular ? `<button class="btn sec ancho bloquear" onclick="bloquear('${esc(x.id)}')"${ocupado ? ' disabled' : ''}>Bloquear este número</button>` : ''}
   </div>`;
 }
 function pintarDetalle() {
@@ -517,7 +522,12 @@ async function accionInstantanea(id, cambios, accion, extra, textoOk) {
 }
 function cambiarEstado(id, estado) {
   if (estado === 'Cancelada' && !confirm('¿Cancelar esta cita? El horario quedará libre.')) return;
-  accionInstantanea(id, { estado }, 'estado', { estado }, 'Cita ' + estado.toLowerCase());
+  accionInstantanea(id, estado === 'Pendiente' ? { estado } : { estado, venceTexto: '', venceClave: '' }, 'estado', { estado }, 'Cita ' + estado.toLowerCase());
+}
+function bloquear(id) {
+  const x = citas().find(c => c.id === id); if (!x) return;
+  if (!confirm('¿Bloquear el número ' + x.celular + '? No podrá volver a reservar por la página ni por el formulario, y esta cita se cancela.\n\nPara desbloquearlo, borra el número en la hoja "Números bloqueados".')) return;
+  accionInstantanea(id, { estado: x.estado === 'Atendida' ? x.estado : 'Cancelada', venceTexto: '', venceClave: '' }, 'bloquear', {}, 'Número bloqueado');
 }
 function pagar(id, metodo, pagado) {
   accionInstantanea(id, { metodo, pago: pagado ? 'Pagado' : 'Pendiente' }, 'pago', { metodo, pagado }, pagado ? 'Pago registrado: ' + metodo : 'Pago quitado');
