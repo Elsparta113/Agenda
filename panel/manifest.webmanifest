@@ -1,0 +1,17 @@
+{
+  "name": "Dulces Princesas · Salón",
+  "short_name": "Salón DP",
+  "description": "Agenda del salón Dulces Princesas",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF0F2",
+  "theme_color": "#A77D40",
+  "icons": [
+    { "src": "../imagenes/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../imagenes/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../imagenes/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

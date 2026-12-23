@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dulces Princesas · Agenda tu cita</title>
+<meta name="description" content="Agenda tu cita de peinados y uñas en Dulces Princesas. Elige el servicio, el día y la hora en línea.">
+<meta name="theme-color" content="#EAB0BB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dulces Princesas · Agenda tu cita">
+<meta property="og:description" content="Peinados y uñas. Elige tu servicio, día y hora en línea.">
+<!-- Cuando tengas tu dominio, cambia esta dirección por la tuya (debe ser completa, con https://) -->
+<meta property="og:image" content="imagenes/vista-previa.jpg">
+<link rel="icon" type="image/png" href="imagenes/icono.png">
+<link rel="apple-touch-icon" href="imagenes/icono.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#EAB0BB;--rosa2:#FBF0F2;--linea:#F2DCE1;--oro:#A77D40;--oro2:#D9C3A0;--texto:#5B4636;--gris:#9A8270}
+*{box-sizing:border-box}
+html{background:var(--rosa);min-height:100%}
+body{margin:0;background:var(--rosa);font-family:Poppins,Arial,sans-serif;color:var(--texto);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.app{max-width:520px;margin:0 auto;padding:18px 14px 36px}
+.cabecera{text-align:center;padding:6px 0 16px}
+.corona{width:62px;height:auto}
+.marca{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;font-size:32px;color:var(--oro);line-height:1.1;margin-top:4px}
+.sub{font-size:11px;letter-spacing:3px;color:var(--oro);margin-top:4px}
+.tarjeta{background:#FFFDFB;border-radius:22px;padding:22px 18px 24px;box-shadow:0 12px 40px rgba(120,60,70,.16)}
+.pasos{display:flex;justify-content:center;gap:6px;margin:0 0 18px}
+.paso{flex:0 0 34px;height:4px;border-radius:2px;background:var(--linea)}
+.paso.activo{background:var(--oro)}
+h2{font-size:20px;margin:0 0 4px}
+.ayuda{font-size:13px;color:var(--gris);margin:0 0 16px;line-height:1.45}
+.volver{border:0;background:none;color:var(--oro);font-size:13px;font-weight:500;cursor:pointer;padding:0;margin:0 0 12px}
+.servicios{display:grid;gap:10px}
+.servicio{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--linea);border-radius:16px;padding:13px 14px;background:#fff;cursor:pointer;color:inherit;transition:border-color .15s,background .15s}
+.servicio:hover{border-color:var(--oro2);background:var(--rosa2)}
+.servicio:disabled{opacity:.5;cursor:default}
+.icono{flex:0 0 46px;height:46px;border-radius:14px;background:var(--rosa2);display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;overflow:hidden}
+.icono.conimg{flex-basis:64px;height:64px}
+.icono img,.mini img,.marco img{width:100%;height:100%;object-fit:cover;display:block}
+.alt{display:none}
+.sinfoto .alt{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.galeria{grid-template-columns:1fr 1fr}
+.servicio.foto{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.marco{display:block;aspect-ratio:1/1;background:var(--rosa2);font-size:40px}
+.servicio.foto .info{padding:10px 12px 12px}
+.servicio.foto .snombre{font-size:14px;line-height:1.3}
+.categoria .marco{font-size:56px}
+.categoria .snombre{font-size:16px}
+.categoria .info{text-align:center}
+.elegido{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--gris);margin:4px 0 16px;line-height:1.45}
+.elegido b{color:var(--texto);font-size:14px}
+.mini{flex:0 0 52px;height:52px;border-radius:14px;overflow:hidden;background:var(--rosa2);font-size:24px}
+.snombre{font-weight:600;font-size:15px}
+.sdetalle{font-size:12.5px;color:var(--gris);margin-top:2px}
+.flechita{margin-left:auto;color:var(--oro2);font-size:22px}
+.mes{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
+.mes b{font-size:15px;text-transform:capitalize}
+.flecha{border:0;background:var(--rosa2);color:var(--oro);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.flecha:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{font-size:11px;color:var(--gris);padding:4px 0}
+.dia{aspect-ratio:1/1;border:0;border-radius:50%;background:transparent;font-size:14px;font-weight:500;color:#D2C6BC;padding:0}
+.dia.libre{color:var(--texto);background:var(--rosa2);cursor:pointer}
+.dia.libre:hover{background:#F6DDE3}
+.dia.hoy{box-shadow:inset 0 0 0 1.5px var(--oro2)}
+.dia.sel{background:var(--oro);color:#fff}
+.leyenda{font-size:11.5px;color:var(--gris);margin:10px 0 0;display:flex;gap:14px;justify-content:center}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rosa2);border:1px solid var(--linea);vertical-align:-1px;margin-right:4px}
+.diatitulo{font-weight:600;font-size:14px;margin:20px 0 2px}
+.grupo{font-size:12px;color:var(--gris);margin:12px 0 8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.chip{border:1.5px solid var(--oro2);background:#fff;color:var(--oro);border-radius:999px;padding:9px 4px;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--rosa2)}
+.chip.sel{background:var(--oro);color:#fff;border-color:var(--oro)}
+.vacio{text-align:center;color:var(--gris);font-size:13px;padding:16px 8px;background:var(--rosa2);border-radius:14px;margin-top:16px}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+input{width:100%;padding:13px 14px;border:1.5px solid #EBD9C4;border-radius:12px;font-family:inherit;font-size:16px;color:var(--texto);background:#fff}
+input:focus{outline:none;border-color:var(--oro)}
+.opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opciones.dos{grid-template-columns:1fr 1fr}
+.op{border:1.5px solid #EBD9C4;background:#fff;border-radius:12px;padding:12px 6px;font-size:13px;font-weight:500;color:var(--texto);cursor:pointer}
+.op.sel{border-color:var(--oro);background:var(--rosa2);color:var(--oro);font-weight:600}
+.resumen{background:var(--rosa2);border-radius:14px;padding:8px 14px;margin:20px 0 0;font-size:13.5px}
+.resumen div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linea)}
+.resumen div:last-child{border-bottom:0}
+.resumen span{color:var(--gris)}
+.resumen b{text-align:right}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px;margin-top:18px;font-size:15px;font-weight:600;cursor:pointer;background:var(--oro);color:#fff;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:transparent;color:var(--oro);border:1.5px solid var(--oro2);margin-top:10px}
+.aviso{background:#FFF3E3;color:#8A5A00;border-radius:12px;padding:11px 13px;font-size:13px;margin:0 0 14px;line-height:1.4}
+.error{color:#B5485D;font-size:13px;margin-top:10px;min-height:18px;text-align:center}
+.exito{text-align:center}
+.check{width:68px;height:68px;border-radius:50%;background:var(--rosa2);color:var(--oro);font-size:34px;display:flex;align-items:center;justify-content:center;margin:4px auto 12px}
+.pie{text-align:center;font-size:12px;color:#7A5560;margin-top:18px;line-height:1.6}
+.pie a{color:#7A5560}
+.cargando{text-align:center;color:var(--gris);padding:34px 0 26px;font-size:14px}
+.giro{width:34px;height:34px;border:3px solid var(--linea);border-top-color:var(--oro);border-radius:50%;margin:0 auto 14px;animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+a.btn{box-sizing:border-box}
+</style></head>
+<body><div class="app">
+<div class="cabecera">
+<svg class="corona" viewBox="0 0 120 92" aria-hidden="true"><path fill="#A77D40" d="M8 30 L34 58 L60 12 L86 58 L112 30 L101 74 L19 74 Z"/><circle cx="8" cy="27" r="5" fill="#A77D40"/><circle cx="60" cy="8" r="5" fill="#A77D40"/><circle cx="112" cy="27" r="5" fill="#A77D40"/><path fill="#EAB0BB" d="M60 64 C48 55 47 46 53 43 C57 41 60 44 60 46 C60 44 63 41 67 43 C73 46 72 55 60 64 Z"/><rect x="24" y="82" width="72" height="5" rx="2.5" fill="#A77D40"/></svg>
+<div class="marca">Dulces Princesas</div><div class="sub">BELLEZA &amp; ACCESORIOS</div>
+</div>
+<div class="tarjeta" id="t"></div>
+<div class="pie" id="pie"></div>
+</div>
+<script>
+var CFG = window.AGENDA || {};
+var D = null;
+var E = { paso: 1, cat: '', serv: -1, dia: '', hora: -1, mes: '', nombre: '', cel: '', aviso: '', enviando: false, hecho: null };
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function dos(n) { return (n < 10 ? '0' : '') + n; }
+function hora(m) { var h = Math.floor(m / 60); return ((h % 12) || 12) + ':' + dos(m % 60) + (h < 12 ? ' a.m.' : ' p.m.'); }
+function partes_(c) { return c.split('-').map(Number); }
+function clave(y, m, d) { return y + '-' + dos(m) + '-' + dos(d); }
+function dow(c) { var p = partes_(c); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); }
+function fechaLarga_(c) { var p = partes_(c); return DIAS[dow(c)] + ' ' + p[2] + ' de ' + MESES[p[1] - 1]; }
+function cap(t) { t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); }
+function serv() { return D.servicios[E.serv]; }
+function primerDiaLibre(s) { var ks = Object.keys(s.slots).sort(); return ks.length ? ks[0] : ''; }
+function arriba() { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
+
+function pintar() {
+  var h = '';
+  if (E.hecho) { h = vistaExito(); }
+  else {
+    h = '<div class="pasos">' + [1, 2, 3].map(function (i) { return '<div class="paso' + (i <= E.paso ? ' activo' : '') + '"></div>'; }).join('') + '</div>';
+    if (E.aviso) h += '<div class="aviso">' + esc(E.aviso) + '</div>';
+    h += E.paso === 1 ? vistaServicios() : E.paso === 2 ? vistaFecha() : vistaDatos();
+  }
+  document.getElementById('t').innerHTML = h;
+  document.getElementById('pie').innerHTML =
+    (D.horario ? esc(D.horario).replace(/\n/g, '<br>') + '<br>' : '') +
+    (D.enlaceForm ? '¿La página no carga bien? <a href="' + esc(D.enlaceForm) + '" target="_top">Agenda con el formulario</a>' : '');
+}
+
+function sinFoto(img) { var p = img.parentNode; if (p) p.className += ' sinfoto'; img.parentNode.removeChild(img); }
+function miniatura(s, clase) {
+  return '<span class="' + clase + '">' + (s.imagen ? '<img src="' + esc(s.imagen) + '" alt="" loading="lazy" onerror="sinFoto(this)">' : '') +
+    '<span class="alt">' + s.icono + '</span></span>';
+}
+
+/** Categorías en el orden en que aparecen en la hoja Servicios. */
+function categorias() {
+  var lista = [], idx = {};
+  D.servicios.forEach(function (s, i) {
+    var c = s.categoria || 'Servicios';
+    if (!(c in idx)) { idx[c] = lista.length; lista.push({ nombre: c, servicios: [] }); }
+    lista[idx[c]].servicios.push(i);
+  });
+  return lista;
+}
+function categoriaDe(nombre) { var cs = categorias(); for (var i = 0; i < cs.length; i++) if (cs[i].nombre === nombre) return cs[i]; return null; }
+
+function vistaCategorias(cs) {
+  var h = '<h2>¿Qué deseas hacerte?</h2><p class="ayuda">Elige una opción para ver los servicios.</p><div class="servicios galeria">';
+  cs.forEach(function (c, k) {
+    var primero = D.servicios[c.servicios[0]];
+    var conFoto = null;
+    c.servicios.forEach(function (i) { if (!conFoto && D.servicios[i].imagen) conFoto = D.servicios[i]; });
+    var muestra = { icono: primero.icono, imagen: conFoto ? conFoto.imagen : '' };
+    var hay = c.servicios.some(function (i) { return Object.keys(D.servicios[i].slots).length > 0; });
+    var detalle = c.servicios.length === 1 ? esc(primero.duracion) + (primero.precio ? ' · ' + esc(primero.precio) : '')
+      : c.servicios.length + ' servicios';
+    h += '<button class="servicio foto categoria" onclick="elegirCategoriaN(' + k + ')"' + (hay ? '' : ' disabled') + '>' +
+      miniatura(muestra, 'marco' + (muestra.imagen ? '' : ' sinfoto')) +
+      '<span class="info"><div class="snombre">' + esc(c.nombre) + '</div><div class="sdetalle">' + detalle + (hay ? '' : ' · Sin cupos') + '</div></span></button>';
+  });
+  return h + '</div>';
+}
+
+function vistaServicios() {
+  var cs = categorias();
+  if (!D.servicios.length) return '<h2>¿Qué servicio deseas?</h2><div class="vacio">Por ahora no hay servicios para agendar. Escríbenos por WhatsApp.</div>';
+  if (cs.length > 1 && !E.cat) return vistaCategorias(cs);
+  var cat = E.cat ? categoriaDe(E.cat) : null;
+  var indices = cat ? cat.servicios : D.servicios.map(function (s, i) { return i; });
+  var lista = indices.map(function (i) { return D.servicios[i]; });
+  var galeria = lista.every(function (s) { return !!s.imagen; });
+  var algunaFoto = lista.some(function (s) { return !!s.imagen; });
+  var h = (cat && cs.length > 1 ? '<button class="volver" onclick="volverCategorias()">‹ Volver</button>' : '') +
+    '<h2>' + (cat ? esc(cat.nombre) : '¿Qué servicio deseas?') + '</h2><p class="ayuda">Elige un servicio para ver los días y horas disponibles.</p>' +
+    '<div class="servicios' + (galeria ? ' galeria' : '') + '">';
+  indices.forEach(function (i) {
+    var s = D.servicios[i];
+    var hay = Object.keys(s.slots).length > 0;
+    var detalle = '<div class="sdetalle">' + esc(s.duracion) + (s.precio ? ' · ' + esc(s.precio) : '') + (hay ? '' : ' · Sin cupos por ahora') + '</div>';
+    if (galeria) {
+      h += '<button class="servicio foto" onclick="elegirServicio(' + i + ')"' + (hay ? '' : ' disabled') + '>' +
+        miniatura(s, 'marco') + '<span class="info"><div class="snombre">' + esc(s.nombre) + '</div>' + detalle + '</span></button>';
+    } else {
+      h += '<button class="servicio" onclick="elegirServicio(' + i + ')"' + (hay ? '' : ' disabled') + '>' +
+        miniatura(s, 'icono' + (algunaFoto ? ' conimg' : '') + (s.imagen ? '' : ' sinfoto')) + '<span><div class="snombre">' + esc(s.nombre) + '</div>' + detalle + '</span>' +
+        '<span class="flechita">›</span></button>';
+    }
+  });
+  return h + '</div>';
+}
+
+function vistaFecha() {
+  var s = serv();
+  var h = '<button class="volver" onclick="volverAServicios()">‹ Cambiar servicio</button>' +
+    '<h2>Elige día y hora</h2><div class="elegido">' + miniatura(s, 'mini' + (s.imagen ? ' conimg' : ' sinfoto')) +
+    '<span><b>' + esc(s.nombre) + '</b><br>' + esc(s.duracion) + (s.precio ? ' · ' + esc(s.precio) : '') + '</span></div>';
+  var pm = partes_(E.mes), y = pm[0], m = pm[1];
+  var min = D.hoy.slice(0, 7), max = D.ultimo.slice(0, 7), actual = E.mes.slice(0, 7);
+  h += '<div class="mes"><button class="flecha" onclick="mover(-1)"' + (actual <= min ? ' disabled' : '') + ' aria-label="Mes anterior">‹</button>' +
+    '<b>' + MESES[m - 1] + ' ' + y + '</b>' +
+    '<button class="flecha" onclick="mover(1)"' + (actual >= max ? ' disabled' : '') + ' aria-label="Mes siguiente">›</button></div>';
+  h += '<div class="cal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
+  var primero = clave(y, m, 1), vacios = (dow(primero) + 6) % 7, diasMes = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  for (var v = 0; v < vacios; v++) h += '<div></div>';
+  for (var d = 1; d <= diasMes; d++) {
+    var c = clave(y, m, d), libre = !!(s.slots[c] && s.slots[c].length);
+    var cls = 'dia' + (libre ? ' libre' : '') + (c === D.hoy ? ' hoy' : '') + (c === E.dia ? ' sel' : '');
+    h += '<button class="' + cls + '"' + (libre ? ' onclick="elegirDia(\'' + c + '\')"' : ' disabled') + '>' + d + '</button>';
+  }
+  h += '</div><div class="leyenda"><span><i></i>Con cupos</span><span>Sin cupos o cerrado</span></div>';
+  if (!E.dia) {
+    h += '<div class="vacio">Toca un día disponible para ver las horas.</div>';
+  } else {
+    var horas = s.slots[E.dia] || [];
+    var man = horas.filter(function (x) { return x < 720; }), tar = horas.filter(function (x) { return x >= 720; });
+    h += '<div class="diatitulo">' + cap(fechaLarga_(E.dia)) + '</div>';
+    [['Mañana', man], ['Tarde', tar]].forEach(function (g) {
+      if (!g[1].length) return;
+      h += '<div class="grupo">' + g[0] + '</div><div class="chips">' + g[1].map(function (x) {
+        return '<button class="chip' + (x === E.hora ? ' sel' : '') + '" onclick="elegirHora(' + x + ')">' + hora(x) + '</button>';
+      }).join('') + '</div>';
+    });
+    h += '<button class="btn" onclick="irA(3)"' + (E.hora < 0 ? ' disabled' : '') + '>Continuar</button>';
+  }
+  return h;
+}
+
+function vistaDatos() {
+  var s = serv();
+  return '<button class="volver" onclick="irA(2)">‹ Cambiar día u hora</button>' +
+    '<h2>Tus datos</h2><p class="ayuda">Te escribiremos por WhatsApp para confirmar tu cita.</p>' +
+    '<label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name" maxlength="80" value="' + esc(E.nombre) + '" oninput="E.nombre=this.value" placeholder="Ej.: María Fernanda López">' +
+    '<label for="cel">Celular (WhatsApp)</label><input id="cel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" value="' + esc(E.cel) + '" oninput="E.cel=this.value" placeholder="Ej.: 300 123 4567">' +
+    '<div class="resumen"><div><span>Servicio</span><b>' + esc(s.nombre) + '</b></div>' +
+    '<div><span>Fecha</span><b>' + cap(fechaLarga_(E.dia)) + '</b></div>' +
+    '<div><span>Hora</span><b>' + hora(E.hora) + ' – ' + hora(E.hora + s.minutos) + '</b></div>' +
+    (s.precio ? '<div><span>Precio</span><b>' + esc(s.precio) + '</b></div>' : '') + '</div>' +
+    '<button class="btn" id="reservar" onclick="reservar()"' + (E.enviando ? ' disabled' : '') + '>' + (E.enviando ? 'Reservando…' : 'Reservar mi cita') + '</button>' +
+    '<div class="error" id="error"></div>';
+}
+
+function vistaExito() {
+  var c = E.hecho, w = D.whatsapp ? 'https://wa.me/57' + D.whatsapp + '?text=' +
+    encodeURIComponent('Hola, acabo de reservar una cita de ' + c.servicio + ' para el ' + c.fecha + ' a las ' + c.hora + '.') : '';
+  return '<div class="exito"><div class="check">✓</div><h2>¡Tu cita quedó reservada!</h2>' +
+    '<p class="ayuda">Te escribiremos por WhatsApp para confirmarla.</p></div>' +
+    '<div class="resumen"><div><span>Servicio</span><b>' + esc(c.servicio) + '</b></div>' +
+    '<div><span>Fecha</span><b>' + esc(cap(c.fecha)) + '</b></div>' +
+    '<div><span>Hora</span><b>' + esc(c.hora) + ' – ' + esc(c.fin) + '</b></div></div>' +
+    (w ? '<a class="btn" href="' + esc(w) + '" target="_top">Escribirle al salón por WhatsApp</a>' : '') +
+    '<button class="btn sec" onclick="otra()">Agendar otra cita</button>';
+}
+
+function elegirCategoria(nombre) {
+  E.aviso = '';
+  var c = nombre ? categoriaDe(nombre) : null;
+  if (c && c.servicios.length === 1) { E.cat = nombre; return elegirServicio(c.servicios[0]); }
+  E.cat = nombre; E.paso = 1; pintar(); arriba();
+}
+function elegirCategoriaN(k) { elegirCategoria(categorias()[k].nombre); }
+function volverCategorias() { E.cat = ''; E.aviso = ''; E.paso = 1; pintar(); arriba(); }
+function volverAServicios() {
+  var c = E.cat ? categoriaDe(E.cat) : null;
+  if (c && c.servicios.length === 1) E.cat = ''; // categoría de un solo servicio: vuelve a las categorías
+  irA(1);
+}
+function elegirServicio(i) {
+  E.serv = i; E.dia = ''; E.hora = -1; E.aviso = '';
+  var p = primerDiaLibre(serv());
+  E.mes = (p || D.hoy).slice(0, 7) + '-01';
+  E.paso = 2; pintar(); arriba();
+}
+function mover(n) {
+  var p = partes_(E.mes), y = p[0], m = p[1] + n;
+  if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+  E.mes = clave(y, m, 1); pintar();
+}
+function elegirDia(c) { E.dia = c; E.hora = -1; E.aviso = ''; pintar(); }
+function elegirHora(x) { E.hora = x; pintar(); }
+function elegir(campo, valor) { E[campo] = valor; pintar(); }
+function irA(n) {
+  if (n === 3 && E.hora < 0) return;
+  E.paso = n; E.aviso = ''; pintar(); arriba();
+}
+function otra() { E = { paso: 1, cat: '', serv: -1, dia: '', hora: -1, mes: '', nombre: E.nombre, cel: E.cel, aviso: '', enviando: false, hecho: null }; pintar(); arriba(); }
+
+function mostrarError(t) { var e = document.getElementById('error'); if (e) e.textContent = t; }
+
+function reservar() {
+  var nombre = (E.nombre || '').replace(/\s+/g, ' ').trim(), cel = (E.cel || '').replace(/\D/g, '');
+  if (cel.length === 12 && cel.indexOf('57') === 0) cel = cel.slice(2);
+  if (nombre.length < 3) return mostrarError('Escribe tu nombre completo.');
+  if (!/^3\d{9}$/.test(cel)) return mostrarError('Escribe un celular de 10 dígitos que empiece por 3.');
+  E.enviando = true; pintar();
+  enviarApi({ accion: 'reservar', servicio: serv().nombre, clave: E.dia, ini: E.hora, nombre: nombre, celular: cel })
+    .then(function (r) {
+      E.enviando = false;
+      if (r && r.ok) { E.hecho = r.cita; pintar(); arriba(); return; }
+      r = r || {};
+      if (r.slots) {
+        serv().slots = r.slots;
+        if (!r.slots[E.dia]) E.dia = '';
+      }
+      if ((r.paso || 3) < 3) E.hora = -1;
+      E.paso = r.paso || 3;
+      E.aviso = r.mensaje || 'No se pudo reservar. Intenta de nuevo.';
+      pintar(); arriba();
+    })
+    .catch(function () {
+      E.enviando = false; pintar();
+      mostrarError('No pudimos conectar con la agenda. Intenta de nuevo' + (D.enlaceForm ? ' o usa el formulario del final de la página.' : '.'));
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Conexión con la agenda (Google Apps Script)
+// ---------------------------------------------------------------------------
+function urlApi() { return CFG.api && CFG.api.indexOf('PEGA_AQUI') === -1 ? CFG.api : ''; }
+function api(params) {
+  var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(urlApi() + '?' + q).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+function enviarApi(cuerpo) {
+  // text/plain evita la consulta previa (CORS) que Apps Script no responde
+  return fetch(urlApi(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+function parametro(n) { var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
+function pantalla(html) { document.getElementById('t').innerHTML = html; }
+function cargando(texto) { pantalla('<div class="cargando"><div class="giro"></div>' + esc(texto) + '</div>'); }
+function botonesContacto() {
+  return (CFG.whatsapp ? '<a class="btn sec" href="https://wa.me/57' + esc(CFG.whatsapp) + '">Escribirnos por WhatsApp</a>' : '') +
+    (CFG.formulario ? '<a class="btn sec" href="' + esc(CFG.formulario) + '">Agendar con el formulario</a>' : '');
+}
+function sinConexion() {
+  pantalla('<div class="exito"><div class="check">!</div><h2>No pudimos cargar la agenda</h2>' +
+    '<p class="ayuda">Revisa tu conexión e inténtalo de nuevo en un momento.</p></div>' +
+    '<button class="btn" onclick="location.reload()">Intentar de nuevo</button>' + botonesContacto());
+}
+
+// ---------------------------------------------------------------------------
+// Página de confirmación (?cita=C-0001.código)
+// ---------------------------------------------------------------------------
+var CITA = parametro('cita');
+function vistaConfirmacion(v) {
+  var d = v.detalle;
+  var h = '<h2 style="text-align:center">' + esc(v.titulo) + '</h2><p class="ayuda" style="text-align:center">' + esc(v.mensaje) + '</p>';
+  if (d) {
+    h += '<div class="resumen"><div><span>Cliente</span><b>' + esc(d.cliente) + '</b></div>' +
+      '<div><span>Servicio</span><b>' + esc(d.servicio) + '</b></div>' +
+      '<div><span>Fecha</span><b>' + esc(cap(d.fecha)) + '</b></div>' +
+      '<div><span>Hora</span><b>' + esc(d.hora) + '</b></div></div>';
+  }
+  (v.botones || []).forEach(function (b) {
+    h += '<button class="btn' + (b.estilo === 'secundario' ? ' sec' : '') + '"' + (b.estilo === 'peligro' ? ' style="background:#B5485D"' : '') +
+      ' onclick="accionCita(\'' + (b.accion === 'cancelar' ? 'cancelar' : 'confirmar') + '\')">' + esc(b.texto) + '</button>';
+  });
+  if (!(v.botones || []).length) h += botonesContacto();
+  h += '<div class="error" id="error"></div>';
+  pantalla(h);
+}
+function accionCita(accion) {
+  var bs = document.querySelectorAll('#t button');
+  for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+  mostrarError(''); var e = document.getElementById('error'); if (e) { e.style.color = 'var(--gris)'; e.textContent = 'Un momento...'; }
+  enviarApi({ accion: accion, cita: CITA })
+    .then(function (r) {
+      pantalla('<div class="exito"><div class="check">' + (r.ok ? '✓' : '!') + '</div><h2>' + esc(r.titulo) + '</h2>' +
+        '<p class="ayuda">' + esc(r.mensaje) + '</p></div>' +
+        (r.ok && accion === 'cancelar' ? '<a class="btn" href="./">Agendar otra cita</a>' : '') + (r.ok ? '' : botonesContacto()));
+    })
+    .catch(function () {
+      for (var i = 0; i < bs.length; i++) bs[i].disabled = false;
+      var e = document.getElementById('error'); if (e) { e.style.color = ''; e.textContent = 'No pudimos guardar el cambio. Intenta de nuevo o escríbenos por WhatsApp.'; }
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Inicio
+// ---------------------------------------------------------------------------
+if (!urlApi()) {
+  pantalla('<h2>Falta un paso</h2><p class="ayuda">Escribe la dirección de la agenda (la URL que termina en /exec) en el archivo config.js.</p>');
+} else if (CITA) {
+  document.title = 'Dulces Princesas · Tu cita';
+  cargando('Buscando tu cita…');
+  api({ api: 'cita', cita: CITA, a: parametro('a') })
+    .then(function (r) { if (!r || !r.ok) throw new Error(); vistaConfirmacion(r.vista); })
+    .catch(sinConexion);
+} else {
+  cargando('Cargando la agenda…');
+  api({ api: 'datos' })
+    .then(function (r) { if (!r || !r.ok) throw new Error(); D = r.datos; pintar(); })
+    .catch(sinConexion);
+}
+</script></body></html>
