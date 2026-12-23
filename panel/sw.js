@@ -1,7 +1,7 @@
 // Permite instalar la app en la tablet. Siempre busca primero la versión más nueva en internet
 // (así las actualizaciones en GitHub llegan solas) y solo usa la copia guardada si no hay conexión.
 // Nunca guarda datos de la agenda: las citas siempre se piden a Google.
-const CACHE = 'salon-dp-v1';
+const CACHE = 'salon-dp-v2';
 const BASICOS = ['./', './index.html', './manifest.webmanifest', '../config.js', '../imagenes/icono-192.png'];
 
 self.addEventListener('install', e => {

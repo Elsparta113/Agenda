@@ -146,6 +146,55 @@ button{font-family:inherit;cursor:pointer}
   .servs{grid-template-columns:1fr 1fr}
   .aviso{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
+
+/* ---- Dinamismo ---- */
+@keyframes entrar{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes deslizar{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes subir{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes brillo{0%{background-position:-300px 0}100%{background-position:300px 0}}
+@keyframes latido{0%,100%{opacity:1}50%{opacity:.55}}
+.anim{animation:entrar .38s cubic-bezier(.2,.8,.2,1) both}
+.detalle{animation:deslizar .28s ease both}
+.aviso:not(.oculto){animation:subir .25s ease both}
+.btn,.op,.cita,.dia,.redondo,.hoyBtn,.h,.d,.serv-op,.bloque,.seg button{transition:transform .12s ease,background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.btn:active,.op:active,.cita:active,.dia:active,.redondo:active,.h:active,.bloque:active,.fab:active{transform:scale(.96)}
+.chip{transition:background-color .3s,color .3s}
+.guardando{animation:latido 1s ease-in-out infinite}
+.esqueleto{height:74px;border-radius:16px;background:linear-gradient(90deg,#fff 0,#F7E9EE 50%,#fff 100%);background-size:600px 100%;animation:brillo 1.2s linear infinite;border:1.5px solid var(--linea)}
+/* Resumen del día */
+.resumenDia{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.cont{background:#fff;border:1.5px solid var(--linea);border-radius:14px;padding:8px 10px;text-align:center}
+.cont b{display:block;font-size:22px;line-height:1.2;color:var(--oro)}.cont span{font-size:11px;color:var(--gris)}
+.proxima{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#A77D40,#C49A5C);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:12px;border:0;width:100%;text-align:left}
+.proxima .reloj{font-size:26px}.proxima small{display:block;opacity:.85;font-size:12px}.proxima b{font-size:15px}
+.proxima .falta{margin-left:auto;background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+/* Selector de vista */
+.cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:4px 2px 10px}
+.cabecera h2{margin:0}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--linea);border-radius:999px;padding:3px;flex-shrink:0}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--gris)}
+.seg button.sel{background:var(--oro);color:#fff}
+/* Vista horario */
+.horario{position:relative;background:#fff;border:1.5px solid var(--linea);border-radius:18px;overflow:hidden}
+.franja{position:absolute;left:0;right:0;border-top:1px solid #F5E6EB}
+.franja span{position:absolute;left:8px;top:2px;font-size:11px;color:var(--gris)}
+.cerradoH{position:absolute;left:58px;right:0;background:repeating-linear-gradient(135deg,#FAF5F2 0 8px,#F4ECE7 8px 16px)}
+.cerradoH em{position:absolute;left:10px;top:4px;font-size:11px;color:#B8A598;font-style:normal}
+.bloque{position:absolute;border:0;border-radius:12px;padding:6px 10px;text-align:left;overflow:hidden;color:var(--texto);box-shadow:0 2px 6px rgba(120,60,70,.08);border-left:4px solid var(--oro)}
+.bloque b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bloque small{display:block;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bloque.sel{box-shadow:0 0 0 3px rgba(167,125,64,.35)}
+.b-Pendiente{background:var(--pendiente);border-left-color:#E0B100}.b-Confirmada{background:var(--confirmada);border-left-color:#2E9E52}
+.b-Atendida{background:var(--atendida);border-left-color:#17A2B8}.b-Cancelada{background:var(--cancelada);border-left-color:#ADB5BD;opacity:.7;text-decoration:line-through}
+.b-No-asistió{background:var(--falta);border-left-color:#C0392B}
+.ahora{position:absolute;left:52px;right:0;height:2px;background:#E5484D;z-index:3;transition:top .6s ease}
+.ahora::before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#E5484D}
+.ahora span{position:absolute;right:8px;top:-18px;font-size:11px;color:#E5484D;font-weight:600;background:#fff;padding:0 4px;border-radius:6px}
+@media (max-width: 599px){
+  .resumenDia{grid-template-columns:repeat(4,1fr);gap:6px}.cont{padding:6px 4px}.cont b{font-size:18px}.cont span{font-size:10px}
+  .proxima{padding:10px 12px}.proxima .reloj{font-size:22px}
+  .cabecera{flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -193,12 +242,13 @@ const CFG = window.AGENDA || {};
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DCORTO = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-const S = { sesion: '', datos: null, dia: '', lunes: '', sel: '', ventana: null };
+const S = { sesion: '', datos: null, dia: '', lunes: '', sel: '', ventana: null, cache: {}, animar: true, guardando: {}, vista: '' };
 
 // ---------- utilidades ----------
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dos = n => (n < 10 ? '0' : '') + n;
 const hora = m => { const h = Math.floor(m / 60); return ((h % 12) || 12) + ':' + dos(m % 60) + (h < 12 ? ' a.m.' : ' p.m.'); };
+const horaCorta = m => { const h = Math.floor(m / 60); return ((h % 12) || 12) + (m % 60 ? ':' + dos(m % 60) : '') + (h < 12 ? ' a.m.' : ' p.m.'); };
 const partes = c => c.split('-').map(Number);
 const clave = (y, m, d) => y + '-' + dos(m) + '-' + dos(d);
 const utc = c => { const p = partes(c); return Date.UTC(p[0], p[1] - 1, p[2]); };
@@ -208,10 +258,14 @@ const lunesDe = c => sumar(c, -((dow(c) + 6) % 7));
 const fechaLarga = c => { const p = partes(c); return DIAS[dow(c)] + ' ' + p[2] + ' de ' + MESES[p[1] - 1]; };
 const cap = t => { t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); };
 const clase = e => 'e-' + String(e).replace(/\s+/g, '-');
-function hoyLocal() { const d = new Date(Date.now() - 5 * 3600000); return clave(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); } // hora de Colombia
+const colombia = () => new Date(Date.now() - 5 * 3600000); // hora de Colombia (UTC-5, sin horario de verano)
+function hoyLocal() { const d = colombia(); return clave(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
+function minutoAhora() { const d = colombia(); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
+function duracionTxt(min) { if (min < 60) return min + ' min'; const h = Math.floor(min / 60), m = min % 60; return h + ' h' + (m ? ' ' + m + ' min' : ''); }
 function guardar(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
 function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-function avisar(t) { const a = document.getElementById('aviso'); a.textContent = t; a.classList.remove('oculto'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.add('oculto'), 3200); }
+function avisar(t) { const a = document.getElementById('aviso'); a.classList.add('oculto'); void a.offsetWidth; a.textContent = t; a.classList.remove('oculto'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.add('oculto'), 3000); }
+const esCelular = () => window.matchMedia('(max-width: 899px)').matches;
 
 // ---------- conexión ----------
 function urlApi() { return CFG.api && CFG.api.indexOf('PEGA_AQUI') === -1 ? CFG.api : ''; }
@@ -240,7 +294,7 @@ async function entrar() {
   finally { b.disabled = false; b.textContent = 'Entrar'; }
 }
 function salir(vencida) {
-  S.sesion = ''; guardar('dp_sesion', '');
+  S.sesion = ''; S.cache = {}; S.datos = null; guardar('dp_sesion', '');
   document.getElementById('vApp').classList.add('oculto');
   document.getElementById('vIngreso').classList.remove('oculto');
   document.getElementById('clave').value = '';
@@ -254,22 +308,48 @@ function mostrarApp() {
   cargar();
 }
 
-// ---------- datos ----------
+// ---------- datos (con copia de cada semana para cambiar al instante) ----------
+async function traerSemana(lunes) {
+  const r = await panel('datos', { desde: lunes, hasta: sumar(lunes, 6) });
+  if (!r.ok) throw new Error(r.mensaje || 'No se pudieron cargar las citas');
+  S.cache[lunes] = r;
+  return r;
+}
 async function cargar(manual) {
-  if (!S.datos) document.getElementById('lista').innerHTML = '<div class="cargando"><div class="giro"></div>Cargando citas…</div>';
+  const lunes = S.lunes;
+  if (!S.datos) pintarEsqueleto();
   try {
-    const r = await panel('datos', { desde: S.lunes, hasta: sumar(S.lunes, 6) });
-    if (!r.ok) { avisar(r.mensaje || 'No se pudieron cargar las citas'); return; }
-    S.datos = r;
+    const r = await traerSemana(lunes);
+    if (lunes !== S.lunes) return; // ya cambió de semana mientras cargaba
+    const primera = !S.datos;
+    S.datos = r; if (primera) S.animar = true;
     pintar();
     if (manual) avisar('Agenda actualizada');
-  } catch (e) { if (S.sesion) avisar('Sin conexión. Se intentará de nuevo.'); }
+    const sig = sumar(lunes, 7);
+    if (!S.cache[sig]) traerSemana(sig).catch(() => {}); // la próxima semana queda lista
+  } catch (e) { if (S.sesion) avisar(e.message && e.message.indexOf('HTTP') === -1 && e.message !== 'Failed to fetch' ? e.message : 'Sin conexión. Se intentará de nuevo.'); }
 }
-const citasDe = c => (S.datos ? S.datos.citas : []).filter(x => x.clave === c);
-const sinFecha = () => (S.datos ? S.datos.citas : []).filter(x => !x.clave);
-const citaSel = () => (S.datos ? S.datos.citas : []).find(x => x.id === S.sel);
+const citas = () => (S.datos ? S.datos.citas : []);
+const citasDe = c => citas().filter(x => x.clave === c);
+const sinFecha = () => citas().filter(x => !x.clave);
+const citaSel = () => citas().find(x => x.id === S.sel);
+
+/** Pone la versión nueva de una cita en todas las semanas guardadas (o la quita si cambió de semana). */
+function reemplazarCita(nueva, idViejo) {
+  const id = idViejo || (nueva && nueva.id);
+  Object.keys(S.cache).forEach(l => {
+    const d = S.cache[l], fin = sumar(l, 6);
+    d.citas = d.citas.filter(x => x.id !== id);
+    if (nueva && (!nueva.clave || (nueva.clave >= l && nueva.clave <= fin))) d.citas.push(nueva);
+    d.citas.sort((a, b) => (a.clave || '9').localeCompare(b.clave || '9') || (a.ini || 0) - (b.ini || 0));
+  });
+  S.datos = S.cache[S.lunes] || S.datos;
+}
 
 // ---------- pintar ----------
+function pintarEsqueleto() {
+  document.getElementById('lista').innerHTML = '<div class="lista">' + '<div class="esqueleto"></div>'.repeat(4) + '</div>';
+}
 function pintar() {
   const hoy = S.datos ? S.datos.hoy : hoyLocal();
   const fin = sumar(S.lunes, 6), p1 = partes(S.lunes), p2 = partes(fin);
@@ -277,24 +357,85 @@ function pintar() {
   let h = '';
   for (let i = 0; i < 7; i++) {
     const c = sumar(S.lunes, i), n = citasDe(c).filter(x => x.estado !== 'Cancelada').length;
-    h += `<button class="dia${c === S.dia ? ' sel' : ''}${c === hoy ? ' hoy' : ''}" onclick="elegirDia('${c}')"><small>${DCORTO[dow(c)]}</small><b>${partes(c)[2]}</b><span class="n">${n}</span></button>`;
+    const cerrado = S.datos && S.datos.horario && !(S.datos.horario[dow(c)] || []).length;
+    h += `<button class="dia${c === S.dia ? ' sel' : ''}${c === hoy ? ' hoy' : ''}${cerrado ? ' cerrado' : ''}" onclick="elegirDia('${c}')"><small>${DCORTO[dow(c)]}</small><b>${partes(c)[2]}</b><span class="n">${n}</span></button>`;
   }
   document.getElementById('semana').innerHTML = h;
   pintarLista();
   pintarDetalle();
+  S.animar = false;
 }
-function tarjeta(x) {
-  return `<button class="cita${x.id === S.sel ? ' sel' : ''}" onclick="elegirCita('${esc(x.id)}')">
+const anim = i => S.animar ? ` anim" style="animation-delay:${Math.min(i, 10) * 45}ms` : '';
+function tarjeta(x, i) {
+  return `<button class="cita${x.id === S.sel ? ' sel' : ''}${S.guardando[x.id] ? ' guardando' : ''}${anim(i)}" onclick="elegirCita('${esc(x.id)}')">
     <div class="hora">${esc(x.horaTexto || '—')}<small>${esc(x.finTexto ? 'a ' + x.finTexto : '')}</small></div>
     <div><div class="nombre">${esc(x.nombre)}</div><div class="serv">${esc(x.servicio)}</div></div>
     <div style="text-align:right"><span class="chip ${clase(x.estado)}">${esc(x.estado)}</span><br>
     <span class="chip ${x.pago === 'Pagado' ? 'pagado' : 'porpagar'}" style="margin-top:6px">${x.pago === 'Pagado' ? 'Pagado' : 'Por pagar'}</span></div></button>`;
 }
+function resumenDia(lista) {
+  const act = lista.filter(x => x.estado !== 'Cancelada');
+  const n = e => act.filter(x => x.estado === e).length;
+  const porCobrar = act.filter(x => x.pago !== 'Pagado' && x.estado !== 'No asistió').length;
+  let h = '';
+  if (S.dia === (S.datos ? S.datos.hoy : hoyLocal())) {
+    const ahora = minutoAhora();
+    const prox = act.filter(x => (x.estado === 'Pendiente' || x.estado === 'Confirmada') && x.ini !== null && x.fin > ahora).sort((a, b) => a.ini - b.ini)[0];
+    if (prox) {
+      const falta = prox.ini - ahora;
+      const txt = falta <= 0 ? 'En curso' : 'en ' + duracionTxt(falta);
+      h += `<button class="proxima${S.animar ? ' anim' : ''}" onclick="elegirCita('${esc(prox.id)}')"><span class="reloj">⏰</span><span><small>Próxima cita · ${esc(prox.horaTexto)}</small><b>${esc(prox.nombre)}</b> <small>${esc(prox.servicio)}</small></span><span class="falta">${txt}</span></button>`;
+    } else if (act.length) {
+      h += `<div class="proxima${S.animar ? ' anim' : ''}" style="background:linear-gradient(120deg,#8E9B6B,#A7B57E)"><span class="reloj">✨</span><span><b>No quedan más citas por hoy</b></span></div>`;
+    }
+  }
+  h += `<div class="resumenDia">
+    <div class="cont${anim(0)}"><b>${act.length}</b><span>Citas</span></div>
+    <div class="cont${anim(1)}"><b>${n('Confirmada')}</b><span>Confirmadas</span></div>
+    <div class="cont${anim(2)}"><b>${n('Pendiente')}</b><span>Pendientes</span></div>
+    <div class="cont${anim(3)}"><b>${porCobrar}</b><span>Por cobrar</span></div></div>`;
+  return h;
+}
+function htmlHorario(lista) {
+  const horario = (S.datos && S.datos.horario) || [];
+  let ini = 24 * 60, fin = 0;
+  horario.forEach(bl => (bl || []).forEach(b => { ini = Math.min(ini, b[0]); fin = Math.max(fin, b[1]); }));
+  lista.forEach(x => { if (x.ini !== null) { ini = Math.min(ini, x.ini); fin = Math.max(fin, x.fin || x.ini + 60); } });
+  if (fin <= ini) { ini = 8 * 60; fin = 18 * 60; }
+  ini = Math.floor(ini / 60) * 60; fin = Math.ceil(fin / 60) * 60;
+  const PX = esCelular() ? 1.25 : 1.45, alto = (fin - ini) * PX, y = m => (m - ini) * PX;
+  let h = `<div class="horario${S.animar ? ' anim' : ''}" style="height:${alto + 8}px">`;
+  for (let m = ini; m <= fin; m += 60) h += `<div class="franja" style="top:${y(m)}px"><span>${horaCorta(m)}</span></div>`;
+  // Horas cerradas del día (almuerzo, antes de abrir, después de cerrar)
+  const bl = (horario[dow(S.dia)] || []).slice().sort((a, b) => a[0] - b[0]);
+  let cursor = ini;
+  const cerrar = (a, b, t) => { if (b - a >= 15) h += `<div class="cerradoH" style="top:${y(a)}px;height:${(b - a) * PX}px"><em>${t}</em></div>`; };
+  if (!bl.length) cerrar(ini, fin, 'Cerrado');
+  bl.forEach((b, i) => { cerrar(cursor, b[0], i === 0 ? '' : 'Almuerzo'); cursor = b[1]; });
+  if (bl.length) cerrar(cursor, fin, '');
+  // Citas en carriles para que las que se cruzan no se tapen
+  const items = lista.filter(x => x.ini !== null).sort((a, b) => a.ini - b.ini), carriles = [];
+  items.forEach(x => { let k = carriles.findIndex(f => f <= x.ini); if (k === -1) { k = carriles.length; carriles.push(0); } carriles[k] = x.fin || x.ini + 60; x._c = k; });
+  const nc = Math.max(1, carriles.length), izq = 62, ancho = `calc((100% - ${izq + 8}px) / ${nc})`;
+  items.forEach((x, i) => {
+    const top = y(x.ini) + 1, alt = Math.max(30, ((x.fin || x.ini + 60) - x.ini) * PX - 3);
+    h += `<button class="bloque b-${esc(String(x.estado).replace(/\s+/g, '-'))}${x.id === S.sel ? ' sel' : ''}${S.guardando[x.id] ? ' guardando' : ''}${S.animar ? ' anim' : ''}" onclick="elegirCita('${esc(x.id)}')"
+      style="top:${top}px;height:${alt}px;left:calc(${izq}px + ${ancho} * ${x._c});width:calc(${ancho} - 6px);animation-delay:${Math.min(i, 10) * 45}ms">
+      <b>${esc(x.nombre)}</b>${alt > 44 ? `<small>${esc(x.servicio)}</small>` : ''}${alt > 62 ? `<small>${esc(x.horaTexto)} – ${esc(x.finTexto)} · ${esc(x.estado)}</small>` : ''}</button>`;
+  });
+  if (S.dia === (S.datos ? S.datos.hoy : hoyLocal())) {
+    const m = minutoAhora();
+    if (m >= ini && m <= fin) h += `<div class="ahora" id="lineaAhora" style="top:${y(m)}px"><span>Ahora ${hora(m)}</span></div>`;
+  }
+  return h + '</div>';
+}
 function pintarLista() {
-  const lista = citasDe(S.dia), activas = lista.filter(x => x.estado !== 'Cancelada');
-  const conf = activas.filter(x => x.estado === 'Confirmada').length, pend = activas.filter(x => x.estado === 'Pendiente').length;
-  let h = `<h2>${cap(fechaLarga(S.dia))} <span class="resumen">${activas.length} cita${activas.length === 1 ? '' : 's'} · ${conf} confirmada${conf === 1 ? '' : 's'} · ${pend} pendiente${pend === 1 ? '' : 's'}</span></h2>`;
-  h += lista.length ? '<div class="lista">' + lista.map(tarjeta).join('') + '</div>' : '<div class="vacio">No hay citas este día.<br><br><button class="btn sec" onclick="abrirNueva()">+ Agendar una cita</button></div>';
+  const lista = citasDe(S.dia);
+  let h = `<div class="cabecera"><h2>${cap(fechaLarga(S.dia))}</h2>
+    <div class="seg"><button class="${S.vista === 'horario' ? 'sel' : ''}" onclick="cambiarVista('horario')">Horario</button><button class="${S.vista === 'lista' ? 'sel' : ''}" onclick="cambiarVista('lista')">Lista</button></div></div>`;
+  h += resumenDia(lista);
+  if (S.vista === 'horario') h += htmlHorario(lista);
+  else h += lista.length ? '<div class="lista">' + lista.map(tarjeta).join('') + '</div>' : `<div class="vacio${S.animar ? ' anim' : ''}">No hay citas este día.<br><br><button class="btn sec" onclick="abrirNueva()">+ Agendar una cita</button></div>`;
   const sf = sinFecha();
   if (sf.length) h += '<h2 style="margin-top:20px">Por reprogramar <span class="resumen">sin fecha asignada</span></h2><div class="lista">' + sf.map(tarjeta).join('') + '</div>';
   document.getElementById('lista').innerHTML = h;
@@ -302,9 +443,10 @@ function pintarLista() {
 function htmlDetalle(x) {
   if (!x) return '<div class="vacio">Toca una cita para ver sus datos y acciones.</div>';
   const activa = x.estado === 'Pendiente' || x.estado === 'Confirmada' || x.estado === 'Por reprogramar';
-  const b = (est, txt, cls) => `<button class="btn ${cls || 'sec'}" onclick="cambiarEstado('${esc(x.id)}','${est}')"${x.estado === est ? ' disabled' : ''}>${txt}</button>`;
+  const ocupado = !!S.guardando[x.id];
+  const b = (est, txt) => `<button class="btn sec" onclick="cambiarEstado('${esc(x.id)}','${est}')"${x.estado === est || ocupado ? ' disabled' : ''}>${txt}</button>`;
   return `<div class="detalle">
-    <span class="chip ${clase(x.estado)}">${esc(x.estado)}</span>
+    <span class="chip ${clase(x.estado)}">${esc(x.estado)}</span>${ocupado ? ' <span class="chip porpagar guardando">Guardando…</span>' : ''}
     <h3 style="margin-top:8px">${esc(x.nombre)}</h3>
     <div style="color:var(--gris);font-size:13px">${esc(x.id)}</div>
     <div class="datos">
@@ -317,13 +459,13 @@ function htmlDetalle(x) {
     <div class="seccion">Estado de la cita</div>
     <div class="acciones">
       ${b('Confirmada', 'Confirmar')}${b('Atendida', 'Atendida')}
-      ${b('No asistió', 'No asistió')}${b('Cancelada', 'Cancelar', 'sec')}
-      <button class="btn sec" style="grid-column:1/-1" onclick="abrirReprogramar('${esc(x.id)}')">${activa ? 'Cambiar día u hora' : 'Reagendar'}</button>
+      ${b('No asistió', 'No asistió')}${b('Cancelada', 'Cancelar')}
+      <button class="btn sec" style="grid-column:1/-1" onclick="abrirReprogramar('${esc(x.id)}')"${ocupado ? ' disabled' : ''}>${activa ? 'Cambiar día u hora' : 'Reagendar'}</button>
     </div>
     <div class="seccion">Pago</div>
-    <div class="opciones">${(S.datos.metodos || []).map(m => `<button class="op${x.metodo === m ? ' sel' : ''}" onclick="pagar('${esc(x.id)}','${esc(m)}',true)">${esc(m)}</button>`).join('')}</div>
+    <div class="opciones">${(S.datos.metodos || []).map(m => `<button class="op${x.metodo === m && x.pago === 'Pagado' ? ' sel' : ''}" onclick="pagar('${esc(x.id)}','${esc(m)}',true)"${ocupado ? ' disabled' : ''}>${esc(m)}</button>`).join('')}</div>
     ${x.pago === 'Pagado'
-      ? `<button class="btn sec ancho" onclick="pagar('${esc(x.id)}','',false)">Quitar pago</button>`
+      ? `<button class="btn sec ancho" onclick="pagar('${esc(x.id)}','',false)"${ocupado ? ' disabled' : ''}>Quitar pago</button>`
       : '<div class="obs">Toca el método con el que pagó para marcar la cita como pagada.</div>'}
     ${x.obs ? `<div class="obs"><b>Observaciones:</b> ${esc(x.obs)}</div>` : ''}
   </div>`;
@@ -332,49 +474,69 @@ function pintarDetalle() {
   const x = citaSel();
   document.getElementById('detalle').innerHTML = htmlDetalle(x);
   if (S.ventana === 'detalle') {
-    if (x) mostrarVentana(`<h3><span></span><button class="cerrar" onclick="cerrarVentana()">✕</button></h3>` + htmlDetalle(x).replace('class="detalle"', 'class="detalle" style="border:0;padding:0;position:static"'), 'detalle');
+    if (x) mostrarVentana(`<h3><span></span><button class="cerrar" onclick="cerrarVentana()">✕</button></h3>` + htmlDetalle(x).replace('class="detalle"', 'class="detalle" style="border:0;padding:0;position:static;animation:none"'), 'detalle');
     else cerrarVentana();
   }
 }
 
 // ---------- navegación ----------
-function elegirDia(c) { S.dia = c; S.sel = ''; pintar(); }
-function moverSemana(n) { S.lunes = sumar(S.lunes, n); S.dia = sumar(S.dia, n); S.sel = ''; S.datos && (S.datos.citas = []); pintar(); cargar(); }
-function irHoy() { const h = hoyLocal(); const otra = lunesDe(h) !== S.lunes; S.dia = h; S.lunes = lunesDe(h); S.sel = ''; otra ? cargar() : pintar(); }
+function cambiarVista(v) { S.vista = v; guardar('dp_vista', v); S.animar = true; pintarLista(); S.animar = false; }
+function elegirDia(c) { if (c === S.dia) return; S.dia = c; S.sel = ''; S.animar = true; pintar(); }
+function irASemana(lunes, dia) {
+  S.lunes = lunes; S.dia = dia; S.sel = ''; S.animar = true;
+  if (S.cache[lunes]) { S.datos = S.cache[lunes]; pintar(); cargar(); } // se ve al instante y se refresca por detrás
+  else { S.datos = { ...(S.datos || {}), citas: [] }; pintar(); pintarEsqueleto(); cargar(); }
+}
+function moverSemana(n) { irASemana(sumar(S.lunes, n), sumar(S.dia, n)); }
+function irHoy() { const h = hoyLocal(); if (lunesDe(h) === S.lunes) elegirDia(h); else irASemana(lunesDe(h), h); }
 function elegirCita(id) {
   S.sel = id; pintarLista();
-  if (window.matchMedia('(max-width: 899px)').matches) { S.ventana = 'detalle'; pintarDetalle(); }
-  else pintarDetalle();
+  if (esCelular()) { S.ventana = 'detalle'; }
+  pintarDetalle();
 }
 
-// ---------- acciones ----------
-async function ejecutar(accion, extra, ok) {
+// ---------- acciones: el cambio se ve al instante y se guarda por detrás ----------
+async function accionInstantanea(id, cambios, accion, extra, textoOk) {
+  const antes = citas().find(x => x.id === id);
+  if (!antes || S.guardando[id]) return;
+  const copia = Object.assign({}, antes);
+  Object.assign(antes, cambios);
+  S.guardando[id] = true; pintarLista(); pintarDetalle();
   try {
-    const r = await panel(accion, extra);
-    if (!r.ok) { avisar(r.mensaje || 'No se pudo guardar'); return null; }
-    avisar(r.mensaje || ok || 'Guardado');
-    await cargar();
-    return r;
-  } catch (e) { if (S.sesion) avisar('Sin conexión. No se guardó el cambio.'); return null; }
+    const r = await panel(accion, Object.assign({ id }, extra));
+    if (!r.ok) throw new Error(r.mensaje || 'No se pudo guardar');
+    delete S.guardando[id];
+    if (r.cita) reemplazarCita(r.cita, id);
+    pintar(); avisar(textoOk || r.mensaje || 'Guardado');
+  } catch (e) {
+    delete S.guardando[id];
+    Object.keys(copia).forEach(k => { antes[k] = copia[k]; }); // se deshace el cambio
+    pintar();
+    avisar(e.message && e.message !== 'Failed to fetch' && e.message.indexOf('HTTP') === -1 ? e.message : 'Sin conexión: no se guardó el cambio');
+  }
 }
 function cambiarEstado(id, estado) {
   if (estado === 'Cancelada' && !confirm('¿Cancelar esta cita? El horario quedará libre.')) return;
-  ejecutar('estado', { id, estado });
+  accionInstantanea(id, { estado }, 'estado', { estado }, 'Cita ' + estado.toLowerCase());
 }
-function pagar(id, metodo, pagado) { ejecutar('pago', { id, metodo, pagado }); }
+function pagar(id, metodo, pagado) {
+  accionInstantanea(id, { metodo, pago: pagado ? 'Pagado' : 'Pendiente' }, 'pago', { metodo, pagado }, pagado ? 'Pago registrado: ' + metodo : 'Pago quitado');
+}
 
 // ---------- ventanas ----------
 function mostrarVentana(html, tipo) {
+  const nueva = S.ventana !== tipo || !document.querySelector('#ventana .ventana');
   S.ventana = tipo;
-  document.getElementById('ventana').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarVentana()"><div class="ventana">${html}</div></div>`;
+  if (!nueva) { document.querySelector('#ventana .ventana').innerHTML = html; return; } // sin parpadeo al actualizar
+  document.getElementById('ventana').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarVentana()"><div class="ventana anim">${html}</div></div>`;
 }
 function cerrarVentana() { S.ventana = null; document.getElementById('ventana').innerHTML = ''; }
 
 // Calendario + horas compartido por "Nueva cita" y "Cambiar día u hora"
-const V = { modo: '', id: '', servicio: '', slots: null, mes: '', dia: '', ini: -1, nombre: '', cel: '', cargando: false };
+const V = { modo: '', id: '', servicio: '', slots: null, mes: '', dia: '', ini: -1, nombre: '', cel: '', cargando: false, cache: {} };
 function calendario() {
   if (!V.servicio) return '<div class="obs">Primero elige el servicio.</div>';
-  if (V.cargando || !V.slots) return '<div class="cargando"><div class="giro"></div>Buscando horas libres…</div>';
+  if (V.cargando || !V.slots) return '<div class="lista"><div class="esqueleto" style="height:220px"></div></div>';
   const ks = Object.keys(V.slots).sort();
   if (!ks.length) return '<div class="vacio">No hay horas libres para este servicio en los próximos días.</div>';
   if (!V.mes) V.mes = ks[0].slice(0, 7) + '-01';
@@ -396,59 +558,82 @@ function mesV(n) { const p = partes(V.mes); let y = p[0], m = p[1] + n; if (m < 
 function diaV(c) { V.dia = c; V.ini = -1; pintarVentanaV(); }
 function horaV(x) { V.ini = x; pintarVentanaV(); }
 async function cargarHoras() {
-  V.cargando = true; V.slots = null; pintarVentanaV();
+  const k = V.servicio + '|' + (V.modo === 'mover' ? V.id : '');
+  V.slots = V.cache[k] || null; V.cargando = !V.slots; pintarVentanaV();
   try {
     const r = await panel('horas', { servicio: V.servicio, id: V.modo === 'mover' ? V.id : '' });
-    V.slots = r.ok ? r.slots : {};
+    if ((V.servicio + '|' + (V.modo === 'mover' ? V.id : '')) !== k) return;
+    V.slots = r.ok ? r.slots : {}; V.cache[k] = V.slots;
     if (!r.ok) avisar(r.mensaje);
-  } catch (e) { V.slots = {}; avisar('Sin conexión'); }
-  V.cargando = false; pintarVentanaV();
+  } catch (e) { if (!V.slots) V.slots = {}; avisar('Sin conexión'); }
+  V.cargando = false; if (S.ventana === 'nueva' || S.ventana === 'mover') pintarVentanaV();
 }
 function pintarVentanaV() {
   if (V.modo === 'nueva') {
-    const servs = (S.datos ? S.datos.servicios : []).map(s => `<button class="serv-op${s.nombre === V.servicio ? ' sel' : ''}" onclick="servV('${esc(s.nombre).replace(/'/g, '&#39;')}')">${s.icono} ${esc(s.nombre)}<small>${esc(s.duracion)}</small></button>`).join('');
+    const servs = (S.datos ? S.datos.servicios : []).map((s, i) => `<button class="serv-op${s.nombre === V.servicio ? ' sel' : ''}" onclick="servV(${i})">${s.icono} ${esc(s.nombre)}<small>${esc(s.duracion)}</small></button>`).join('');
     mostrarVentana(`<h3>Nueva cita <button class="cerrar" onclick="cerrarVentana()">✕</button></h3>
       <div class="obs">Para clientas que llaman o llegan al local. Queda confirmada.</div>
       <label>Servicio</label><div class="servs">${servs}</div>
       <label>Día y hora</label>${calendario()}
       <label for="vNombre">Nombre de la clienta</label><input id="vNombre" value="${esc(V.nombre)}" oninput="V.nombre=this.value" autocomplete="off">
       <label for="vCel">Celular (opcional)</label><input id="vCel" type="tel" inputmode="numeric" value="${esc(V.cel)}" oninput="V.cel=this.value" placeholder="300 123 4567">
-      <button class="btn ancho" onclick="guardarNueva(this)"${V.ini < 0 ? ' disabled' : ''}>Guardar cita</button>`, 'nueva');
+      <button class="btn ancho" id="btnGuardarV" onclick="guardarNueva(this)"${V.ini < 0 ? ' disabled' : ''}>Guardar cita</button>`, 'nueva');
   } else if (V.modo === 'mover') {
-    const x = (S.datos.citas || []).find(c => c.id === V.id) || {};
+    const x = citas().find(c => c.id === V.id) || {};
     mostrarVentana(`<h3>Cambiar día u hora <button class="cerrar" onclick="cerrarVentana()">✕</button></h3>
       <div class="obs">${esc(x.nombre)} · ${esc(x.servicio)}${x.clave ? ' · ahora: ' + esc(fechaLarga(x.clave)) + ' ' + esc(x.horaTexto) : ''}</div>
       ${calendario()}
       <button class="btn ancho" onclick="guardarMover(this)"${V.ini < 0 ? ' disabled' : ''}>Guardar cambio</button>`, 'mover');
   }
 }
-function servV(n) { V.servicio = n.replace(/&#39;/g, "'"); V.mes = ''; V.dia = ''; V.ini = -1; cargarHoras(); }
-function abrirNueva() { Object.assign(V, { modo: 'nueva', id: '', servicio: '', slots: null, mes: '', dia: '', ini: -1, nombre: '', cel: '' }); pintarVentanaV(); }
+function servV(i) { V.servicio = S.datos.servicios[i].nombre; V.mes = ''; V.dia = ''; V.ini = -1; cargarHoras(); }
+function abrirNueva() { Object.assign(V, { modo: 'nueva', id: '', servicio: '', slots: null, mes: '', dia: '', ini: -1, nombre: '', cel: '' }); S.ventana = null; pintarVentanaV(); }
 function abrirReprogramar(id) {
-  const x = (S.datos.citas || []).find(c => c.id === id); if (!x) return;
-  Object.assign(V, { modo: 'mover', id, servicio: x.servicio, slots: null, mes: '', dia: '', ini: -1 }); cargarHoras();
+  const x = citas().find(c => c.id === id); if (!x) return;
+  Object.assign(V, { modo: 'mover', id, servicio: x.servicio, slots: null, mes: '', dia: '', ini: -1 }); S.ventana = null; cargarHoras();
+}
+async function guardarEnServidor(b, accion, extra, textoBoton) {
+  b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    const r = await panel(accion, extra);
+    if (!r.ok) throw new Error(r.mensaje || 'No se pudo guardar');
+    return r;
+  } catch (e) {
+    avisar(e.message && e.message !== 'Failed to fetch' && e.message.indexOf('HTTP') === -1 ? e.message : 'Sin conexión: no se guardó');
+    b.disabled = false; b.textContent = textoBoton; return null;
+  }
 }
 async function guardarNueva(b) {
   const cel = (V.cel || '').replace(/\D/g, '');
   if ((V.nombre || '').trim().length < 2) return avisar('Escribe el nombre de la clienta');
   if (cel && !/^(57)?3\d{9}$/.test(cel)) return avisar('El celular debe tener 10 dígitos y empezar por 3');
-  b.disabled = true; b.textContent = 'Guardando…';
-  const r = await ejecutar('crear', { servicio: V.servicio, clave: V.dia, ini: V.ini, nombre: V.nombre, celular: cel });
-  if (r) { cerrarVentana(); S.dia = V.dia; S.lunes = lunesDe(V.dia); S.sel = r.id || ''; await cargar(); }
-  else { b.disabled = false; b.textContent = 'Guardar cita'; }
+  const r = await guardarEnServidor(b, 'crear', { servicio: V.servicio, clave: V.dia, ini: V.ini, nombre: V.nombre, celular: cel }, 'Guardar cita');
+  if (!r) return;
+  V.cache = {}; cerrarVentana(); avisar(r.mensaje);
+  if (r.cita) reemplazarCita(r.cita);
+  S.sel = r.id || '';
+  if (lunesDe(V.dia) !== S.lunes) irASemana(lunesDe(V.dia), V.dia); else { S.dia = V.dia; S.animar = true; pintar(); }
 }
 async function guardarMover(b) {
-  b.disabled = true; b.textContent = 'Guardando…';
-  const r = await ejecutar('reprogramar', { id: V.id, clave: V.dia, ini: V.ini });
-  if (r) { cerrarVentana(); S.dia = V.dia; S.lunes = lunesDe(V.dia); await cargar(); }
-  else { b.disabled = false; b.textContent = 'Guardar cambio'; }
+  const r = await guardarEnServidor(b, 'reprogramar', { id: V.id, clave: V.dia, ini: V.ini }, 'Guardar cambio');
+  if (!r) return;
+  V.cache = {}; cerrarVentana(); avisar(r.mensaje);
+  if (r.cita) reemplazarCita(r.cita, V.id);
+  if (lunesDe(V.dia) !== S.lunes) irASemana(lunesDe(V.dia), V.dia); else { S.dia = V.dia; S.animar = true; pintar(); }
 }
 
 // ---------- inicio ----------
+S.vista = leer('dp_vista') || 'horario';
 S.sesion = leer('dp_sesion');
 if (S.sesion && urlApi()) mostrarApp(); else document.getElementById('vIngreso').classList.remove('oculto');
-// Actualiza sola cada minuto mientras está abierta
-setInterval(() => { if (S.sesion && !document.hidden && !S.ventana) cargar(); }, 60000);
+// Actualiza sola cada minuto (sin animaciones ni parpadeos) y mueve la línea de "ahora"
+setInterval(() => { if (S.sesion && !document.hidden && !S.ventana && !Object.keys(S.guardando).length) cargar(); }, 60000);
+setInterval(() => {
+  const l = document.getElementById('lineaAhora'); if (!l || !S.datos) return;
+  const m = minutoAhora(), f = document.querySelector('.franja'); if (!f) return;
+  const ini = parseInt(f.textContent, 10); // se repinta en la próxima actualización; aquí solo se mueve el texto
+  l.querySelector('span').textContent = 'Ahora ' + hora(m);
+}, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sesion) cargar(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
